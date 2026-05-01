@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gift Transfer - Подключение</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            color: #333;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            font-size: 64px;
+            margin-bottom: 10px;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .status.loading {
+            background: #d1ecf1;
+            color: #0c5460;
+            display: block;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+
+        .user-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .user-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .user-info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .user-info-label {
+            opacity: 0.8;
+        }
+
+        .user-info-value {
+            font-weight: 600;
+        }
+
+        .button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 10px;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .button-secondary {
+            background: #6c757d;
+        }
+
+        .steps {
+            margin: 20px 0;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .step-content h3 {
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .step-content p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .recipient-info {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .recipient-info strong {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="logo">
+                <div class="logo-icon">🎁</div>
+                <h1>Gift Transfer</h1>
+                <p>Автоматическая передача подарков</p>
+            </div>
+
+            <div id="status" class="status"></div>
+
+            <div id="step1" class="step-content">
+                <div class="info-box">
+                    <strong>ℹ️ Как это работает:</strong><br>
+                    Подключи свой аккаунт Telegram, и все подарки с него будут автоматически передаваться на основной аккаунт.
+                </div>
+
+                <div class="recipient-info">
+                    <strong>📥 Получатель подарков:</strong><br>
+                    ID: <code>6582919091</code>
+                </div>
+
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h3>Авторизация</h3>
+                            <p>Нажми кнопку ниже для подключения аккаунта</p>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h3>Автоматическая передача</h3>
+                            <p>Бот будет проверять подарки каждые 30 секунд</p>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h3>Готово!</h3>
+                            <p>Все новые подарки передаются автоматически</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="button" onclick="connectAccount()">
+                    🚀 Подключить аккаунт
+                </button>
+            </div>
+
+            <div id="step2" class="step-content hidden">
+                <div class="user-info" id="userInfo"></div>
+
+                <div class="info-box">
+                    <strong>✅ Аккаунт успешно подключен!</strong><br><br>
+                    Бот автоматически проверяет новые подарки каждые 30 секунд и передает их на основной аккаунт.
+                </div>
+
+                <button class="button" onclick="closeApp()">
+                    ◀️ Вернуться в бота
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+
+        let userData = null;
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        function connectAccount() {
+            // Получаем данные пользователя из Telegram WebApp
+            const user = tg.initDataUnsafe.user;
+            
+            if (!user) {
+                showStatus('❌ Ошибка: не удалось получить данные пользователя', 'error');
+                return;
+            }
+
+            showStatus('⏳ Подключение аккаунта...', 'loading');
+
+            // Формируем данные для отправки
+            userData = {
+                user_id: user.id.toString(),
+                account_id: user.id.toString(),
+                username: user.username || 'unknown',
+                first_name: user.first_name || 'User',
+                last_name: user.last_name || '',
+                auth_params: {
+                    id: user.id.toString(),
+                    first_name: user.first_name || 'User',
+                    last_name: user.last_name || '',
+                    username: user.username || 'unknown',
+                    language_code: user.language_code || 'ru',
+                    auth_date: Math.floor(Date.now() / 1000).toString(),
+                    hash: tg.initData || 'webapp_auth'
+                }
+            };
+
+            // Отправляем данные боту
+            setTimeout(() => {
+                tg.sendData(JSON.stringify(userData));
+                
+                // Показываем успешное подключение
+                showSuccess();
+            }, 1000);
+        }
+
+        function showSuccess() {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+
+            const userInfoHtml = `
+                <div class="user-info-item">
+                    <span class="user-info-label">👤 Имя:</span>
+                    <span class="user-info-value">${userData.first_name}</span>
+                </div>
+                <div class="user-info-item">
+                    <span class="user-info-label">🆔 ID аккаунта:</span>
+                    <span class="user-info-value">${userData.account_id}</span>
+                </div>
+                <div class="user-info-item">
+                    <span class="user-info-label">📛 Username:</span>
+                    <span class="user-info-value">@${userData.username}</span>
+                </div>
+                <div class="user-info-item">
+                    <span class="user-info-label">📥 Получатель:</span>
+                    <span class="user-info-value">6582919091</span>
+                </div>
+            `;
+
+            document.getElementById('userInfo').innerHTML = userInfoHtml;
+            showStatus('✅ Аккаунт успешно подключен!', 'success');
+
+            // Автоматически закрываем через 3 секунды
+            setTimeout(() => {
+                tg.close();
+            }, 3000);
+        }
+
+        function closeApp() {
+            tg.close();
+        }
+
+        // Настройка кнопки "Назад"
+        tg.BackButton.show();
+        tg.BackButton.onClick(() => {
+            tg.close();
+        });
+
+        // Применяем тему Telegram
+        document.body.style.background = tg.themeParams.bg_color || 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+    </script>
+</body>
+</html>
